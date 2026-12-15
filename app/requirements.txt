@@ -1,4 +1,4 @@
-Django>=5.1,<6
+Django>=6.1.4,<7
 celery[redis]>=5.4,<6
 redis>=5.0,<6
 django-prometheus>=2.3,<3
