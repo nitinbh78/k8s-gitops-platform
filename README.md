@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/nitinbh78/k8s-gitops-platform/actions/workflows/ci.yaml/badge.svg)](https://github.com/nitinbh78/k8s-gitops-platform/actions/workflows/ci.yaml)
 
-At my last job I built and ran an on-prem Kubernetes cluster for a QA team of 70+ people. None of that work can go on GitHub, so this repo is a small version of the same setup that anyone can run on a laptop.
+At my last job I built and ran an on-prem Kubernetes cluster for a QA team of 70+ people. None of that work can go on GitHub, so this repo is a small version of the similar setup that anyone can run on a laptop.
 
 It's a kind cluster where Argo CD deploys everything from this repo, plus a small Django/Celery app with monitoring, alerts and locked-down networking. GitHub Actions tests, scans and signs every image before it's deployed.
 
