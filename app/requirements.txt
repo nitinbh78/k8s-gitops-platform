@@ -1,0 +1,6 @@
+Django>=5.1,<6
+celery[redis]>=5.4,<6
+redis>=5.0,<6
+django-prometheus>=2.3,<3
+prometheus-client>=0.20
+gunicorn>=23,<24
