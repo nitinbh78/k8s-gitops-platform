@@ -1,0 +1,79 @@
+{{- $fullname := include "demo-app.fullname" . -}}
+{{- $ns := .Release.Namespace -}}
+{{- if .Values.monitoring.serviceMonitor }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ $fullname }}-web
+  labels:
+    {{- include "demo-app.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "demo-app.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: web
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+{{- end }}
+{{- if .Values.monitoring.rules }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ $fullname }}-alerts
+  labels:
+    {{- include "demo-app.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: {{ $fullname }}.{{ $ns }}
+      rules:
+        - alert: DemoAppWebDown
+          expr: absent(up{namespace="{{ $ns }}", job="{{ $fullname }}-web"} == 1)
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: No healthy demo-app web pods in {{ $ns }}
+            runbook: docs/runbook.md#demoappwebdown
+        - alert: DemoAppHighErrorRate
+          expr: |
+            sum(rate(django_http_responses_total_by_status_total{namespace="{{ $ns }}", status=~"5.."}[5m]))
+              /
+            sum(rate(django_http_responses_total_by_status_total{namespace="{{ $ns }}"}[5m])) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: More than 5% of demo-app requests in {{ $ns }} are failing
+            runbook: docs/runbook.md#demoapphigherrorrate
+        - alert: DemoAppQueueBacklog
+          expr: max(demo_celery_queue_length{namespace="{{ $ns }}"}) > 50
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Celery queue in {{ $ns }} has more than 50 waiting tasks
+            runbook: docs/runbook.md#demoappqueuebacklog
+        - alert: DemoAppPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="{{ $ns }}", pod=~"{{ $fullname }}-.*"}[15m]) > 3
+          labels:
+            severity: warning
+          annotations:
+            summary: A demo-app pod in {{ $ns }} restarted more than 3 times in 15 minutes
+            runbook: docs/runbook.md#demoapppodrestarting
+{{- end }}
+{{- if .Values.monitoring.dashboard }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $fullname }}-dashboard
+  labels:
+    {{- include "demo-app.labels" . | nindent 4 }}
+    grafana_dashboard: "1"
+data:
+  demo-app.json: |-
+{{ .Files.Get "dashboards/demo-app.json" | indent 4 }}
+{{- end }}

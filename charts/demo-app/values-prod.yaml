@@ -1,0 +1,14 @@
+# promote by PR: copy a tag that's already working in dev
+image:
+  repository: ghcr.io/nitinbh78/k8s-gitops-platform/demo-app
+  tag: latest
+  pullPolicy: Always
+
+web:
+  replicas: 2
+
+worker:
+  replicas: 2
+
+django:
+  secretKey: prod-insecure-change-me

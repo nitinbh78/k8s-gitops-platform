@@ -1,0 +1,50 @@
+image:
+  repository: ghcr.io/nitinbh78/k8s-gitops-platform/demo-app
+  tag: latest
+  pullPolicy: IfNotPresent
+
+web:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+worker:
+  replicas: 1
+  concurrency: 2
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+redis:
+  image: redis:7.4-alpine
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+django:
+  allowedHosts: "*"
+  debug: false
+  logLevel: INFO
+  # demo only - should come from External Secrets
+  secretKey: change-me
+
+monitoring:
+  serviceMonitor: true
+  rules: true
+  # only turn on in one env, the dashboard is shared
+  dashboard: false
+
+networkPolicy:
+  enabled: true
+  # Prometheus scrapes /metrics from here
+  prometheusNamespace: monitoring

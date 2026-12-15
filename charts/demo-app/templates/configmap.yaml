@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "demo-app.fullname" . }}-config
+  labels:
+    {{- include "demo-app.labels" . | nindent 4 }}
+data:
+  DJANGO_ALLOWED_HOSTS: {{ .Values.django.allowedHosts | quote }}
+  DJANGO_DEBUG: {{ .Values.django.debug | toString | quote }}
+  LOG_LEVEL: {{ .Values.django.logLevel | quote }}
+  CELERY_BROKER_URL: {{ printf "redis://%s-redis:6379/0" (include "demo-app.fullname" .) | quote }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "demo-app.fullname" . }}-secret
+  labels:
+    {{- include "demo-app.labels" . | nindent 4 }}
+type: Opaque
+stringData:
+  DJANGO_SECRET_KEY: {{ .Values.django.secretKey | quote }}

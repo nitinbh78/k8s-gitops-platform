@@ -1,0 +1,11 @@
+# CI bumps image.tag on every merge to main
+image:
+  repository: ghcr.io/nitinbh78/k8s-gitops-platform/demo-app
+  tag: latest
+
+django:
+  logLevel: DEBUG
+  secretKey: dev-insecure-change-me
+
+monitoring:
+  dashboard: true
